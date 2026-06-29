@@ -1,0 +1,158 @@
+openapi: 3.0.3
+info:
+  title: Distributed URL Shortener API
+  description: API specifications for URL shortening, custom redirection, and analytics tracking.
+  version: 1.0.0
+paths:
+  /api/v1/shorten:
+    post:
+      summary: Shorten a long URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - long_url
+              properties:
+                long_url:
+                  type: string
+                  format: uri
+                  example: https://example.com/very-long-path-to-something
+                custom_alias:
+                  type: string
+                  example: custom-slug
+                expires_at:
+                  type: string
+                  format: date-time
+                  example: "2026-12-31T23:59:59Z"
+      responses:
+        "201":
+          description: Short URL created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  short_url:
+                    type: string
+                    example: http://localhost:8080/custom-slug
+                  short_key:
+                    type: string
+                    example: custom-slug
+                  expires_at:
+                    type: string
+                    format: date-time
+        "400":
+          description: Invalid inputs
+        "409":
+          description: Custom alias conflict
+
+  /api/v1/stats/{shortKey}:
+    get:
+      summary: Get URL redirection analytics
+      parameters:
+        - name: shortKey
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Analytics returned successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  short_key:
+                    type: string
+                  click_count:
+                    type: integer
+                  clicks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        clicked_at:
+                          type: string
+                          format: date-time
+                        ip:
+                          type: string
+                        user_agent:
+                          type: string
+                        referer:
+                          type: string
+        "404":
+          description: URL not found
+
+  /analytics/{shortKey}:
+    get:
+      summary: Get URL redirection analytics (Alias path)
+      parameters:
+        - name: shortKey
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Analytics returned successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  short_key:
+                    type: string
+                  click_count:
+                    type: integer
+                  clicks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        clicked_at:
+                          type: string
+                          format: date-time
+                        ip:
+                          type: string
+                        user_agent:
+                          type: string
+                        referer:
+                          type: string
+        "404":
+          description: URL not found
+
+  /{shortKey}:
+    get:
+      summary: Redirect to the original long URL
+      parameters:
+        - name: shortKey
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirecting to long URL
+        "404":
+          description: URL not found
+        "410":
+          description: URL expired
+
+  /health:
+    get:
+      summary: System status check
+      responses:
+        "200":
+          description: Server is operational
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: UP

@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package shortener.v1;
+
+option go_package = "github.com/vidhidoshi/distributed-url-shortener/api/proto/v1;shortenerv1";
+
+import "google/protobuf/timestamp.proto";
+
+service URLShortenerService {
+  rpc Shorten(ShortenRequest) returns (ShortenResponse);
+  rpc Resolve(ResolveRequest) returns (ResolveResponse);
+}
+
+message ShortenRequest {
+  string long_url = 1;
+  string custom_alias = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message ShortenResponse {
+  string short_url = 1;
+  string short_key = 2;
+  google.protobuf.Timestamp expires_at = 3;
+}
+
+message ResolveRequest {
+  string short_key = 1;
+}
+
+message ResolveResponse {
+  string long_url = 1;
+}

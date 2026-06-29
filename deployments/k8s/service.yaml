@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: url-shortener-service
+  namespace: default
+  labels:
+    app: url-shortener
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+      protocol: TCP
+    - name: grpc
+      port: 9090
+      targetPort: 9090
+      protocol: TCP
+  selector:
+    app: url-shortener
